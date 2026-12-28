@@ -119,16 +119,10 @@
             <h2>Send a Message</h2>
             <form
               class="contact-form"
-              action="https://formspree.io/f/maeobaln"
+              action="https://submit-form.com/CwtbGG88i"
               method="POST"
               id="contact-form"
             >
-              <input
-                type="hidden"
-                name="_subject"
-                value="New contact form message — Kelley ATA"
-              />
-
               <div class="form-group">
                 <label for="name">Name</label>
                 <input
@@ -171,7 +165,7 @@
               <!-- Honeypot field for spam protection (leave empty) -->
               <input
                 type="text"
-                name="_gotcha"
+                name="_honeypot"
                 class="honeypot"
                 tabindex="-1"
                 autocomplete="off"
@@ -271,20 +265,27 @@
           document.querySelector(".nav-links").classList.toggle("active");
         });
 
-      // Contact form submission via Formspree (AJAX for inline status)
+      // Contact form submission via Formspark (AJAX for inline status)
       const contactForm = document.getElementById("contact-form");
       const formStatus = document.getElementById("form-status");
+      const submitButton = contactForm.querySelector(".contact-submit-btn");
 
       contactForm.addEventListener("submit", async function (event) {
         event.preventDefault();
         formStatus.textContent = "Sending…";
         formStatus.className = "form-status";
+        submitButton.disabled = true;
 
         try {
           const response = await fetch(contactForm.action, {
             method: "POST",
-            body: new FormData(contactForm),
-            headers: { Accept: "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(
+              Object.fromEntries(new FormData(contactForm))
+            ),
           });
 
           if (response.ok) {
@@ -293,14 +294,22 @@
             formStatus.className = "form-status success";
             contactForm.reset();
           } else {
+            console.error(
+              "Contact form submission failed:",
+              response.status,
+              await response.text()
+            );
             formStatus.textContent =
               "Sorry, something went wrong. Please try again or call us.";
             formStatus.className = "form-status error";
           }
         } catch (error) {
+          console.error("Contact form submission error:", error);
           formStatus.textContent =
             "Sorry, something went wrong. Please try again or call us.";
           formStatus.className = "form-status error";
+        } finally {
+          submitButton.disabled = false;
         }
       });
     </script>
